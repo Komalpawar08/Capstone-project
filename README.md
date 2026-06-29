@@ -2,6 +2,8 @@
 
 BizPilot AI is a full-stack, secure, multi-agent business automation system designed to streamline client onboarding, project roadmapping, client communication, and billing. The system is built on a modular architecture featuring an Express backend coordinating an **ADK (Agent Development Kit) Multi-Agent System**, a **Python MCP (Model Context Protocol) Server** communicating over stdio, and **token-saving local Python fallbacks** for cost-efficient local execution.
 
+<img width="1920" height="1080" alt="Image" src="https://github.com/user-attachments/assets/29f39015-7a5a-4ede-9726-297df591fd09" />
+
 ---
 
 ## Architecture Diagram
