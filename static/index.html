@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BizPilot AI - Business Multi-Agent Dashboard</title>
+  
+  <!-- Google Fonts for premium typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Core Design System for BizPilot AI */
+    :root {
+      --bg-primary: #070a13;
+      --bg-secondary: #0d1222;
+      --bg-card: rgba(13, 18, 34, 0.75);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(59, 130, 246, 0.5);
+      
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #4b5563;
+      
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --accent-purple: #8b5cf6;
+      --accent-green: #10b981;
+      --accent-yellow: #f59e0b;
+      --accent-red: #ef4444;
+      
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      
+      --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.5);
+      --shadow-glow-blue: 0 0 15px rgba(59, 130, 246, 0.2);
+      --shadow-glow-purple: 0 0 15px rgba(139, 92, 246, 0.2);
+      
+      --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      overflow: hidden;
+      min-height: 100vh;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.07) 0px, transparent 50%),
+        radial-gradient(at 50% 0%, rgba(59, 130, 246, 0.07) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.07) 0px, transparent 50%);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.1);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    header {
+      height: 64px;
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(7, 10, 19, 0.85);
+      backdrop-filter: blur(12px);
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.3);
+      font-weight: 800;
+      color: white;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+      padding: 20px;
+      height: calc(100vh - 64px);
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      transition: var(--transition-smooth);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 16px;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Agent Cards */
+    .agent-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .agent-card {
+      padding: 14px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .agent-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+    }
+
+    .agent-card.onboarding::before { background: var(--accent-cyan); }
+    .agent-card.task::before { background: var(--accent-purple); }
+    .agent-card.communication::before { background: var(--accent-blue); }
+    .agent-card.billing::before { background: var(--accent-green); }
+
+    .agent-card.active {
+      border-color: rgba(255, 255, 255, 0.2);
+      animation: pulse-border 2s infinite ease-in-out;
+    }
+
+    @keyframes pulse-border {
+      0%, 100% { box-shadow: 0 0 5px rgba(255,255,255,0.05); }
+      50% { box-shadow: 0 0 15px rgba(255,255,255,0.15); }
+    }
+
+    .agent-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .agent-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .agent-role {
+      font-size: 9px;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    .agent-status {
+      font-size: 10px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Status dot */
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .status-dot.idle { background: var(--text-muted); }
+    .status-dot.working { background: var(--accent-blue); animation: flash 1s infinite; }
+    .status-dot.completed { background: var(--accent-green); }
+
+    @keyframes flash {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+
+    /* Workspace split */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .panel-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    .input-field:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 8px rgba(59, 130, 246, 0.2);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition-smooth);
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), #1d4ed8);
+      color: white;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Terminal Console */
+    .terminal-body {
+      flex: 1;
+      background: #03050b;
+      border: 1px solid rgba(59, 130, 246, 0.15);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    /* Client list item */
+    .client-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      margin-bottom: 6px;
+    }
+
+    .client-item:hover {
+      border-color: rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .client-item.active {
+      background: rgba(59, 130, 246, 0.08);
+      border-color: var(--accent-blue);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 6px 12px;
+      font-size: 11px;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-secondary);
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition-smooth);
+    }
+
+    .tab-btn.active {
+      background: rgba(59, 130, 246, 0.12);
+      color: var(--accent-blue);
+    }
+
+    /* Kanban Board */
+    .kanban-container {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      overflow-x: auto;
+      height: 100%;
+    }
+
+    .kanban-col {
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 10px;
+      min-height: 250px;
+    }
+
+    .kanban-col-title {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .task-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 8px;
+      font-size: 11px;
+    }
+
+    .task-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .task-desc {
+      font-size: 10px;
+      color: var(--text-secondary);
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .task-meta {
+      font-size: 9px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255,255,255,0.03);
+      padding-top: 4px;
+    }
+
+    .tag {
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 8px;
+      font-weight: 700;
+    }
+    .tag.High { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+    .tag.Medium { background: rgba(245, 158, 11, 0.15); color: var(--accent-yellow); }
+    .tag.Low { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); }
+
+    /* Invoice Preview */
+    .invoice-pre {
+      background: #020306;
+      border: 1px solid rgba(16, 185, 129, 0.15);
+      color: var(--accent-green);
+      padding: 12px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      overflow-y: auto;
+      max-height: 280px;
+    }
+
+    /* Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 34px;
+      height: 18px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #4b5563; transition: .2s; border-radius: 18px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 12px; width: 12px; left: 3px; bottom: 3px;
+      background-color: white; transition: .2s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--accent-green); }
+    input:checked + .slider:before { transform: translateX(16px); }
+
+    .badge-free {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: var(--accent-green);
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">B</div>
+      <div>
+        <h1 style="font-size: 15px; font-weight: 800; letter-spacing: -0.01em;">BizPilot AI</h1>
+        <span style="font-size: 8px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.1em;">Multi-Agent Orchestrator</span>
+      </div>
+    </div>
+    
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div class="badge-free">
+        <span style="width: 5px; height: 5px; border-radius: 50%; background: var(--accent-green); display: inline-block;"></span>
+        Local Mode (Free & Offline)
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Grid -->
+  <div class="dashboard-grid">
+    
+    <!-- Sidebar -->
+    <aside class="glass-card">
+      <button id="btn-show-onboard" class="btn btn-primary" style="width: 100%;">
+        ➕ Onboard New Client
+      </button>
+      
+      <div style="flex: 1; display: flex; flex-direction: column; overflow: hidden; margin-top: 10px;">
+        <span class="form-label" style="margin-bottom: 8px; display: block;">Active Workspaces</span>
+        <div id="clients-list" style="overflow-y: auto; flex: 1;">
+          <!-- Loaded dynamically -->
+          <div style="text-align: center; color: var(--text-muted); font-size: 11px; padding: 20px;">
+            Loading workspaces...
+          </div>
+        </div>
+      </div>
+      
+      <div style="border-top: 1px solid var(--border-color); padding-top: 12px; font-size: 9px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 4px;">
+        <div>MCP Server: <span style="color: var(--accent-green); font-weight: 600;">Online (Stdio)</span></div>
+        <div>Local Heuristics: <span style="color: var(--accent-green); font-weight: 600;">Active</span></div>
+      </div>
+    </aside>
+
+    <!-- Content Area -->
+    <div class="main-content">
+      
+      <!-- Agent Grid -->
+      <div class="agent-grid">
+        <!-- Onboarding Agent -->
+        <div id="agent-card-onboarding" class="glass-card agent-card onboarding">
+          <div class="agent-header">
+            <div>
+              <span class="agent-title">Client Onboarding Agent</span>
+              <span class="agent-role">Setup Specialist</span>
+            </div>
+            <span class="agent-status" id="status-onboarding">
+              <span class="status-dot idle"></span>Idle
+            </span>
+          </div>
+          <p style="font-size: 10px; color: var(--text-secondary); line-height: 1.3;">Sanitizes inputs, generates folders, writes profile.json.</p>
+        </div>
+
+        <!-- Task Agent -->
+        <div id="agent-card-task" class="glass-card agent-card task">
+          <div class="agent-header">
+            <div>
+              <span class="agent-title">Task Optimization Agent</span>
+              <span class="agent-role">Agile Planner</span>
+            </div>
+            <span class="agent-status" id="status-task">
+              <span class="status-dot idle"></span>Idle
+            </span>
+          </div>
+          <p style="font-size: 10px; color: var(--text-secondary); line-height: 1.3;">Parses specs, creates milestones, schedules tasks.</p>
+        </div>
+
+        <!-- Comm Agent -->
+        <div id="agent-card-communication" class="glass-card agent-card communication">
+          <div class="agent-header">
+            <div>
+              <span class="agent-title">Client Communication Agent</span>
+              <span class="agent-role">Liaison & Writer</span>
+            </div>
+            <span class="agent-status" id="status-communication">
+              <span class="status-dot idle"></span>Idle
+            </span>
+          </div>
+          <p style="font-size: 10px; color: var(--text-secondary); line-height: 1.3;">Drafts welcome emails, status updates, reports.</p>
+        </div>
+
+        <!-- Billing Agent -->
+        <div id="agent-card-billing" class="glass-card agent-card billing">
+          <div class="agent-header">
+            <div>
+              <span class="agent-title">Invoice & Billing Agent</span>
+              <span class="agent-role">Financial Controller</span>
+            </div>
+            <span class="agent-status" id="status-billing">
+              <span class="status-dot idle"></span>Idle
+            </span>
+          </div>
+          <p style="font-size: 10px; color: var(--text-secondary); line-height: 1.3;">Performs calculations, applies tax, generates invoices.</p>
+        </div>
+      </div>
+
+      <!-- Workspace area -->
+      <div class="workspace-grid">
+        
+        <!-- Left panel: Form or Deliverables -->
+        <div id="left-panel" class="glass-card panel-container">
+          <!-- Onboarding Form View -->
+          <div id="onboarding-form-view" style="display: flex; flex-direction: column; gap: 12px; height: 100%;">
+            <div style="margin-bottom: 4px;">
+              <h3 style="font-size: 14px; font-weight: 700;">New Client Onboarding</h3>
+              <p style="font-size: 10px; color: var(--text-secondary);">Triggers the ADK multi-agent pipeline</p>
+            </div>
+
+            <!-- Templates -->
+            <div style="display: flex; gap: 8px; margin-bottom: 4px;">
+              <button type="button" class="btn btn-secondary" onclick="loadTemplate('ecommerce')" style="padding: 6px 12px; font-size: 11px; flex: 1;">
+                ⚡ Load E-Commerce
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="loadTemplate('landing')" style="padding: 6px 12px; font-size: 11px; flex: 1;">
+                ⚡ Load Landing Page
+              </button>
+            </div>
+
+            <form id="onboard-form" style="display: flex; flex-direction: column; gap: 10px; flex: 1;">
+              <div class="form-group">
+                <label class="form-label">Client Name</label>
+                <input type="text" id="client-name" class="input-field" placeholder="e.g. Velo Trading" required>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Project Name</label>
+                <input type="text" id="project-name" class="input-field" placeholder="e.g. Web App Platform" required>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 10px;">
+                <div class="form-group">
+                  <label class="form-label">Contact Email</label>
+                  <input type="email" id="email" class="input-field" placeholder="operations@velo.com" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Hourly Rate ($)</label>
+                  <input type="number" id="hourly-rate" class="input-field" value="120">
+                </div>
+              </div>
+
+              <div class="form-group" style="flex: 1; display: flex; flex-direction: column;">
+                <label class="form-label">Project Requirements</label>
+                <textarea id="requirements" class="input-field" style="flex: 1; min-height: 80px; resize: none; font-family: inherit;" placeholder="Describe features, stack, or styling needed..." required></textarea>
+              </div>
+
+              <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <div>
+                  <span style="font-size: 11px; font-weight: 600; display: block;">Token-Saver Fallback Mode</span>
+                  <span style="font-size: 9px; color: var(--text-secondary);">Runs local Python scripts (100% Free)</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="token-saver" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <button type="submit" id="btn-submit" class="btn btn-primary" style="width: 100%;">
+                ✨ Onboard Client & Run Agents
+              </button>
+            </form>
+          </div>
+
+          <!-- Deliverables View (Hidden by default) -->
+          <div id="deliverables-view" style="display: none; flex-direction: column; height: 100%;">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab('tasks')">Roadmap (Kanban)</button>
+              <button class="tab-btn" onclick="switchTab('invoice')">Invoice & Billing</button>
+              <button class="tab-btn" onclick="switchTab('email')">Welcome Email</button>
+            </div>
+
+            <!-- Tab content: Roadmap -->
+            <div id="tab-content-tasks" style="flex: 1; overflow-y: auto;">
+              <div id="kanban-board" class="kanban-container">
+                <!-- Loaded dynamically -->
+              </div>
+            </div>
+
+            <!-- Tab content: Invoice -->
+            <div id="tab-content-invoice" style="display: none; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto;">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px;">
+                  <span style="font-size: 9px; color: var(--text-secondary); display: block;">INVOICE NUMBER</span>
+                  <span id="inv-num" style="font-size: 12px; font-weight: 700;">INV-0000</span>
+                </div>
+                <div style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); padding: 8px 12px; border-radius: 6px;">
+                  <span style="font-size: 9px; color: var(--text-secondary); display: block;">GRAND TOTAL</span>
+                  <span id="inv-total" style="font-size: 13px; font-weight: 800; color: var(--accent-green);">$0.00</span>
+                </div>
+              </div>
+              <div style="flex: 1; display: flex; flex-direction: column;">
+                <span class="form-label" style="margin-bottom: 6px;">Invoice Text Document</span>
+                <pre id="inv-text" class="invoice-pre"></pre>
+              </div>
+            </div>
+
+            <!-- Tab content: Email -->
+            <div id="tab-content-email" style="display: none; flex-direction: column; gap: 10px; flex: 1; overflow-y: auto;">
+              <h4 style="font-size: 12px; font-weight: 700;">Client Onboarding Email Draft</h4>
+              <pre id="email-draft-text" style="flex: 1; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 12px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; white-space: pre-wrap; overflow-y: auto; color: var(--text-primary);"></pre>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right panel: Terminal console -->
+        <div class="glass-card panel-container">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; color: var(--text-secondary);">
+                BIZPILOT_AI // TERMINAL
+              </span>
+            </div>
+            <span style="font-size: 9px; color: var(--text-muted); font-family: monospace;">SECURE_SANDBOX</span>
+          </div>
+
+          <!-- Terminal logs -->
+          <div id="terminal-logs" class="terminal-body">
+            <div style="color: var(--text-muted);">
+              &gt; Ready.<br>
+              &gt; Press "Onboard Client" to initialize multi-agent pipeline.<br>
+              &gt; No API keys are required. Fallback mode is active.
+            </div>
+          </div>
+
+          <!-- Quota metrics footer (Hidden by default) -->
+          <div id="quota-metrics" style="display: none; border-top: 1px solid var(--border-color); margin-top: 10px; padding-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 10px;">
+            <div>
+              <span style="color: var(--accent-green); font-weight: 700; display: block; margin-bottom: 2px;">✓ SAVINGS</span>
+              <div style="display: flex; justify-content: space-between; color: var(--text-secondary);">
+                <span>Saved Tokens:</span>
+                <span id="metrics-saved-tokens" style="color: var(--accent-green); font-weight: 700;">+0</span>
+              </div>
+            </div>
+            <div>
+              <span style="color: var(--accent-blue); font-weight: 700; display: block; margin-bottom: 2px;">ℹ COGNITIVE</span>
+              <div style="display: flex; justify-content: space-between; color: var(--text-secondary);">
+                <span>Used Tokens:</span>
+                <span id="metrics-used-tokens" style="color: var(--accent-blue); font-weight: 700;">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let activeTabName = 'tasks';
+    let sseEventSource = null;
+    let selectedClientName = null;
+
+    // Load template data
+    function loadTemplate(type) {
+      if (type === 'ecommerce') {
+        document.getElementById('client-name').value = 'Velo Trading';
+        document.getElementById('project-name').value = 'E-Commerce Platform';
+        document.getElementById('email').value = 'billing@velotrading.com';
+        document.getElementById('hourly-rate').value = '125';
+        document.getElementById('requirements').value = 'Build a responsive e-commerce platform with Stripe integration, product listings, shopping cart, and simple inventory dashboard.';
+      } else if (type === 'landing') {
+        document.getElementById('client-name').value = 'Nova Health';
+        document.getElementById('project-name').value = 'SaaS Landing Page';
+        document.getElementById('email').value = 'marketing@novahealth.co';
+        document.getElementById('hourly-rate').value = '100';
+        document.getElementById('requirements').value = 'Create a single-page landing website for a mobile app. Needs hero, pricing, contact form, and smooth scroll animations. Clean CSS is required.';
+      }
+    }
+
+    // Switch between deliverables tabs
+    function switchTab(tab) {
+      activeTabName = tab;
+      
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('tab-content-tasks').style.display = 'none';
+      document.getElementById('tab-content-invoice').style.display = 'none';
+      document.getElementById('tab-content-email').style.display = 'none';
+      
+      // Activate tab button
+      event.target.classList.add('active');
+      
+      // Show content
+      document.getElementById(`tab-content-${tab}`).style.display = tab === 'invoice' ? 'flex' : 'block';
+    }
+
+    // Fetch and render client list
+    async function fetchClients() {
+      try {
+        const res = await fetch('/api/clients');
+        if (!res.ok) return;
+        const clients = await res.json();
+        
+        const listDiv = document.getElementById('clients-list');
+        listDiv.innerHTML = '';
+        
+        if (clients.length === 0) {
+          listDiv.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 11px; padding: 20px;">No onboarded clients yet.</div>`;
+          return;
+        }
+
+        clients.forEach(client => {
+          const btn = document.createElement('button');
+          btn.className = `client-item ${selectedClientName === client.folder ? 'active' : ''}`;
+          btn.onclick = () => selectClient(client);
+          
+          btn.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+              <span style="font-size: 11px; font-weight: 700; color: ${selectedClientName === client.folder ? 'var(--accent-blue)' : 'var(--text-primary)'}">${client.name}</span>
+              <span style="font-size: 8px; color: var(--text-muted);">${new Date(client.onboarded_at).toLocaleDateString()}</span>
+            </div>
+            <span style="display: block; font-size: 9px; color: var(--text-secondary); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
+              ${client.project}
+            </span>
+          `;
+          listDiv.appendChild(btn);
+        });
+      } catch (err) {
+        console.error('Failed to fetch clients:', err);
+      }
+    }
+
+    // Select a client to view deliverables
+    async function selectClient(client) {
+      selectedClientName = client.folder;
+      document.getElementById('onboarding-form-view').style.display = 'none';
+      document.getElementById('deliverables-view').style.display = 'flex';
+      
+      // Update sidebar active states
+      document.querySelectorAll('.client-item').forEach(item => item.classList.remove('active'));
+      
+      try {
+        const res = await fetch(`/api/clients/${client.folder}/workspace`);
+        if (!res.ok) return;
+        const data = await res.json();
+        
+        // 1. Render Kanban
+        renderKanban(data.tasks);
+        
+        // 2. Render Invoice
+        if (data.invoice) {
+          document.getElementById('inv-num').innerText = data.invoice.invoice_number;
+          document.getElementById('inv-total').innerText = `$${data.invoice.grand_total.toFixed(2)}`;
+          document.getElementById('inv-text').innerText = data.invoice.invoice_text;
+          document.getElementById('email-draft-text').innerText = data.invoice.email_draft || 'No email draft found.';
+        }
+
+        // Reset agent statuses to completed for static view
+        updateAgentStatusCards('completed');
+        
+      } catch (err) {
+        console.error('Failed to load client workspace:', err);
+      }
+    }
+
+    // Helper to update agent status cards
+    function updateAgentStatusCards(status) {
+      const agents = ['onboarding', 'task', 'communication', 'billing'];
+      agents.forEach(agent => {
+        const card = document.getElementById(`agent-card-${agent}`);
+        const statusSpan = document.getElementById(`status-${agent}`);
+        card.classList.remove('active');
+        
+        if (status === 'completed') {
+          statusSpan.innerHTML = `<span class="status-dot completed"></span>Done`;
+        } else if (status === 'idle') {
+          statusSpan.innerHTML = `<span class="status-dot idle"></span>Idle`;
+        }
+      });
+    }
+
+    // Render Kanban Board HTML
+    function renderKanban(tasks) {
+      const board = document.getElementById('kanban-board');
+      board.innerHTML = '';
+      
+      const phases = ['Planning', 'Design', 'Development', 'Testing', 'Deployment'];
+      
+      phases.forEach(phase => {
+        const col = document.createElement('div');
+        col.className = 'kanban-col';
+        
+        const phaseTasks = tasks ? tasks.filter(t => t.phase === phase) : [];
+        
+        col.innerHTML = `
+          <div class="kanban-col-title">
+            <span>${phase}</span>
+            <span style="color: var(--text-muted); font-size: 9px;">${phaseTasks.length}</span>
+          </div>
+          <div class="kanban-tasks-list" style="display: flex; flex-direction: column; gap: 8px;">
+            ${phaseTasks.map(task => `
+              <div class="task-card">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 4px; align-items: center;">
+                  <span style="font-size: 8px; font-weight: 700; color: var(--accent-purple);">${task.id}</span>
+                  <span class="tag ${task.priority}">${task.priority}</span>
+                </div>
+                <div class="task-title">${task.title}</div>
+                <div class="task-desc">${task.description}</div>
+                <div class="task-meta">
+                  <span>${task.assigned_to}</span>
+                  <span>${task.duration_hours}h</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        board.appendChild(col);
+      });
+    }
+
+    // Connect Server-Sent Events (SSE) for live log streaming
+    function connectSSE() {
+      if (sseEventSource) {
+        sseEventSource.close();
+      }
+
+      const logsBody = document.getElementById('terminal-logs');
+      logsBody.innerHTML = '';
+
+      sseEventSource = new EventSource('/api/terminal-stream');
+
+      sseEventSource.onmessage = (event) => {
+        try {
+          const log = JSON.parse(event.data);
+          if (log.message === 'Terminal connection established.') return;
+
+          // Append log line
+          const logLine = document.createElement('div');
+          let color = '#cbd5e1';
+          let prefix = `[${new Date(log.timestamp).toLocaleTimeString()}] `;
+          let bg = 'transparent';
+          let borderLeft = 'none';
+          let paddingLeft = '0';
+
+          if (log.type === 'system') {
+            color = 'var(--accent-purple)';
+            prefix += `[SYSTEM] `;
+          } else if (log.type === 'reasoning') {
+            color = 'var(--accent-yellow)';
+            prefix += `[REASONING] `;
+            bg = 'rgba(245, 158, 11, 0.02)';
+            borderLeft = '2px solid var(--accent-yellow)';
+            paddingLeft = '6px';
+          } else if (log.type === 'success') {
+            color = 'var(--accent-green)';
+            prefix += `[SUCCESS] `;
+          } else if (log.type === 'error') {
+            color = 'var(--accent-red)';
+            prefix += `[ERROR] `;
+            bg = 'rgba(239, 68, 68, 0.04)';
+            borderLeft = '2px solid var(--accent-red)';
+            paddingLeft = '6px';
+          } else if (log.type === 'status') {
+            color = 'var(--accent-cyan)';
+            prefix += `[STATUS] `;
+          } else {
+            prefix += `[${log.agent}] `;
+          }
+
+          logLine.style.color = color;
+          logLine.style.backgroundColor = bg;
+          logLine.style.borderLeft = borderLeft;
+          logLine.style.paddingLeft = paddingLeft;
+          logLine.style.marginBottom = '4px';
+          logLine.style.paddingTop = bg !== 'transparent' ? '2px' : '0';
+          logLine.style.paddingBottom = bg !== 'transparent' ? '2px' : '0';
+          
+          logLine.innerHTML = `<span style="color: var(--text-muted);">${prefix}</span>${log.message}`;
+          logsBody.appendChild(logLine);
+          logsBody.scrollTop = logsBody.scrollHeight;
+
+          // Update Agent Status Cards based on logs
+          if (log.agent) {
+            let agentId = null;
+            if (log.agent.includes('Onboarding')) agentId = 'onboarding';
+            else if (log.agent.includes('Task')) agentId = 'task';
+            else if (log.agent.includes('Communication')) agentId = 'communication';
+            else if (log.agent.includes('Invoice') || log.agent.includes('Billing')) agentId = 'billing';
+
+            if (agentId) {
+              const card = document.getElementById(`agent-card-${agentId}`);
+              const statusSpan = document.getElementById(`status-${agentId}`);
+              
+              // Remove active classes
+              document.querySelectorAll('.agent-card').forEach(c => c.classList.remove('active'));
+              card.classList.add('active');
+
+              if (log.type === 'success') {
+                statusSpan.innerHTML = `<span class="status-dot completed"></span>Done`;
+                card.classList.remove('active');
+              } else if (log.type === 'error') {
+                statusSpan.innerHTML = `<span class="status-dot idle"></span>Idle`;
+                card.classList.remove('active');
+              } else {
+                statusSpan.innerHTML = `<span class="status-dot working"></span>Active`;
+              }
+            }
+          }
+
+          // Capture metrics on workflow complete
+          if (log.tokenMetrics) {
+            document.getElementById('quota-metrics').style.display = 'grid';
+            document.getElementById('metrics-saved-tokens').innerText = `+${log.tokenMetrics.savedTokens.toLocaleString()}`;
+            document.getElementById('metrics-used-tokens').innerText = `${log.tokenMetrics.usedTokens.toLocaleString()}`;
+            
+            // Clean active card highlights
+            document.querySelectorAll('.agent-card').forEach(c => c.classList.remove('active'));
+            
+            // Re-fetch clients to show new client in sidebar
+            fetchClients();
+            
+            // Enable submit button
+            document.getElementById('btn-submit').disabled = false;
+            document.getElementById('btn-submit').innerText = '✨ Onboard Client & Run Agents';
+          }
+
+        } catch (e) {
+          console.error('Error parsing SSE data:', e);
+        }
+      };
+
+      sseEventSource.onerror = () => {
+        sseEventSource.close();
+        setTimeout(connectSSE, 3000);
+      };
+    }
+
+    // Setup Form Submissions
+    document.getElementById('onboard-form').onsubmit = async (e) => {
+      e.preventDefault();
+      
+      const clientName = document.getElementById('client-name').value;
+      const projectName = document.getElementById('project-name').value;
+      const email = document.getElementById('email').value;
+      const hourlyRate = document.getElementById('hourly-rate').value;
+      const requirements = document.getElementById('requirements').value;
+      const tokenSaver = document.getElementById('token-saver').checked;
+
+      // Disable button & show loading state
+      document.getElementById('btn-submit').disabled = true;
+      document.getElementById('btn-submit').innerText = 'Running Multi-Agent Pipeline...';
+
+      // Clear previous logs & metrics
+      document.getElementById('terminal-logs').innerHTML = '';
+      document.getElementById('quota-metrics').style.display = 'none';
+
+      // Set first agent card to active
+      const statusOnboard = document.getElementById('status-onboarding');
+      statusOnboard.innerHTML = `<span class="status-dot working"></span>Active`;
+      document.getElementById('agent-card-onboarding').classList.add('active');
+
+      try {
+        const res = await fetch('/api/onboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            client_name: clientName,
+            project_name: projectName,
+            email,
+            hourly_rate: hourlyRate,
+            requirements,
+            token_saver: tokenSaver
+          })
+        });
+
+        if (!res.ok) {
+          const data = await res.json();
+          alert(`Error: ${data.error}`);
+          document.getElementById('btn-submit').disabled = false;
+          document.getElementById('btn-submit').innerText = '✨ Onboard Client & Run Agents';
+        }
+      } catch (err) {
+        console.error('Failed to submit onboarding:', err);
+        document.getElementById('btn-submit').disabled = false;
+        document.getElementById('btn-submit').innerText = '✨ Onboard Client & Run Agents';
+      }
+    };
+
+    // New Client button click
+    document.getElementById('btn-show-onboard').onclick = () => {
+      selectedClientName = null;
+      document.querySelectorAll('.client-item').forEach(item => item.classList.remove('active'));
+      document.getElementById('deliverables-view').style.display = 'none';
+      document.getElementById('onboarding-form-view').style.display = 'flex';
+      
+      // Reset agent cards
+      updateAgentStatusCards('idle');
+      
+      // Clear logs
+      document.getElementById('terminal-logs').innerHTML = `
+        <div style="color: var(--text-muted);">
+          &gt; Ready.<br>
+          &gt; Press "Onboard Client" to initialize multi-agent pipeline.<br>
+          &gt; No API keys are required. Fallback mode is active.
+        </div>
+      `;
+      document.getElementById('quota-metrics').style.display = 'none';
+    };
+
+    // Initial Load
+    window.onload = () => {
+      fetchClients();
+      connectSSE();
+    };
+  </script>
+</body>
+</html>
+ Orc = 

@@ -1,0 +1,9 @@
+{
+  "name": "bizpilot-ai",
+  "version": "1.0.0",
+  "description": "Enterprise Multi-Agent System Dashboard using MCP and ADK",
+  "scripts": {
+    "setup": "npm install && npm install --prefix backend && npm install --prefix frontend",
+    "dev": "node run.js"
+  }
+}
