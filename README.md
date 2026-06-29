@@ -51,6 +51,10 @@ To prevent heavy LLM API usage, the system includes a **Token-Saver Mode**. When
 
 ---
 
+
+https://github.com/user-attachments/assets/008464b1-9c22-4465-9668-7649a6e06096
+
+
 ## 📂 Project Structure
 
 ```
